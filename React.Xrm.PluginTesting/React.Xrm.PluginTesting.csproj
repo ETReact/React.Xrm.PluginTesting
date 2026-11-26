@@ -2,14 +2,20 @@
 
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <RootNamespace>React.Xrm.PluginTesting</RootNamespace>
     <AssemblyName>React.Xrm.PluginTesting</AssemblyName>
     <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>React.Xrm.PluginTesting</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>ETReact</Authors>
     <Description>NuGet package that provides utility classes to generate a Local Execution Context for testing and debugging D365 Plugins locally</Description>
+    <PackageTags>dynamics365;dataverse;xrm;crm;plugin;testing;debugging</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ETReact/React.Xrm.PluginTesting</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +24,7 @@
 
   <ItemGroup>
     <None Include="Template.cs" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

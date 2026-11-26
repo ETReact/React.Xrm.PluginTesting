@@ -81,8 +81,15 @@ RemoteExecutionContext Create(
     string actionName,
     string primaryEntityName,
     Guid primaryEntityId,
-    CrmServiceClient service,
+    IOrganizationService service,
     bool isPreOperation = false)
+
+RemoteExecutionContext Create(
+    string actionName,
+    string primaryEntityName,
+    Guid primaryEntityId,
+    IOrganizationService service,
+    int stage) // ExecutionContextFactory.PreValidationStage (10), PreOperationStage (20), PostOperationStage (40)
 ```
 
 | Parameter | Description |
@@ -90,10 +97,11 @@ RemoteExecutionContext Create(
 | `actionName` | SDK message name (e.g. `Create`, `Update`, or a Custom Action name). |
 | `primaryEntityName` | Logical name of the target entity. `null`, empty or `"none"` for Global Actions. |
 | `primaryEntityId` | Id of the target record. Ignored (`Guid.Empty`) for Global Actions. |
-| `service` | `CrmServiceClient` used to resolve the calling user (`UserId`). |
+| `service` | Organization service (e.g. `CrmServiceClient`) used to resolve the calling user via `WhoAmI`. |
 | `isPreOperation` | `true` → Stage 20 (Pre-operation); `false` → Stage 40 (Post-operation, default). |
+| `stage` | Explicit pipeline stage: 10, 20 or 40. Any other value throws `ArgumentOutOfRangeException`. |
 
-The returned context has `Depth = 1`, `Mode = 0` (synchronous), a new `CorrelationId` and `OperationCreatedOn = DateTime.UtcNow`. Set any `InputParameters`, `OutputParameters`, `PreEntityImages` or `PostEntityImages` your plugin needs before executing it.
+The returned context has `Depth = 1`, `Mode = 0` (synchronous), a new `CorrelationId`, `OperationCreatedOn = DateTime.UtcNow`, `UserId`/`InitiatingUserId`, `BusinessUnitId` and `OrganizationId` of the connected user (plus `OrganizationName` when a `CrmServiceClient` is used), and `IsInTransaction = true` for stages 20 and 40. Set any `InputParameters`, `OutputParameters`, `PreEntityImages` or `PostEntityImages` your plugin needs before executing it.
 
 ### `LocalServiceProvider`
 
@@ -102,6 +110,14 @@ new LocalServiceProvider(IOrganizationService service, IPluginExecutionContext c
 ```
 
 Pass the instance as the `serviceProvider` argument of `IPlugin.Execute`. Service types other than those listed above return `null`.
+
+Use `AddService<T>` to register extra services or replace the default ones (calls can be chained):
+
+```csharp
+var serviceProvider = new LocalServiceProvider(service, context)
+    .AddService<ITracingService>(new MyFileTracingService())
+    .AddService<IServiceEndpointNotificationService>(new FakeNotificationService());
+```
 
 ## Testing Custom Actions
 
